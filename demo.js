@@ -3,6 +3,8 @@ import { lesePaket } from "./logik.js";
 
 export class DemoWaage {
   verbunden = false;
+  bekannt = false;
+  #takt;
   #gramm = 1240;
   #geaendert = 0;
   #beiPaket;
@@ -18,12 +20,26 @@ export class DemoWaage {
       this.#geaendert = Date.now();
     });
     feld.append(regler);
-    document.querySelector(".wiegen").append(feld);
+    document.getElementById("demo-hinweis").append(feld);
+  }
+
+  async waehlen() {
+    this.bekannt = true;
+    return { name: "QN-KS (Demo)" };
+  }
+
+  async finden() {
+    return (this.bekannt = true);
   }
 
   async verbinden() {
     this.verbunden = true;
-    setInterval(() => this.#beiPaket(lesePaket(this.#paket())), 200);
+    this.#takt = setInterval(() => this.#beiPaket(lesePaket(this.#paket())), 200);
+  }
+
+  async vergessen() {
+    clearInterval(this.#takt);
+    this.verbunden = this.bekannt = false;
   }
 
   #paket() {

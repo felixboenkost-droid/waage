@@ -1,7 +1,5 @@
 // Zeichnet das Etikett für Rollen mit 50 × 80 mm. 384 px ist die volle Druckbreite des NIIMBOT B1
 // (48 mm bei 203 dpi), 640 px sind 80 mm. Der Inhalt ist 44 mm breit und mittig.
-import { euro, kilo } from "./logik.js";
-
 export const BREITE = 384;
 export const HOEHE = 640;
 const MITTE = BREITE / 2;
@@ -9,7 +7,8 @@ const LINKS = MITTE - 176;
 const RECHTS = MITTE + 176;
 const SCHRIFT = "Arial, Helvetica, sans-serif";
 
-export function zeichneEtikett({ name, gramm, centProKg, cent, datum }) {
+/** titel steht klein über dem Namen und darf leer sein, zeilen sind zwei Paare aus Beschriftung und Wert. */
+export function zeichneEtikett({ titel, name, zeilen, preis, fuss }) {
   const canvas = document.createElement("canvas");
   canvas.width = BREITE;
   canvas.height = HOEHE;
@@ -34,15 +33,20 @@ export function zeichneEtikett({ name, gramm, centProKg, cent, datum }) {
   };
   const linie = (y) => c.fillRect(LINKS, y, RECHTS - LINKS, 3);
 
-  mittig(name, 138, 88, "bold");
+  if (titel) {
+    mittig(titel, 92, 62, "bold");
+    mittig(name, 150, 50, "bold");
+  } else {
+    mittig(name, 130, 88, "bold");
+  }
   linie(178);
-  zeile("Gewicht", gramm === null ? "–" : kilo(gramm), 238);
-  zeile("Preis/kg", euro(centProKg), 298);
+  zeile(...zeilen[0], 238);
+  zeile(...zeilen[1], 298);
   linie(328);
   mittig("Preis", 382, 30);
-  mittig(cent === null ? "–" : euro(cent), 482, 112, "bold");
+  mittig(preis, 482, 112, "bold");
   linie(522);
-  mittig(`Gewogen am ${datum}`, 568, 27);
+  mittig(fuss, 568, 27);
 
   // Der Drucker kennt nur Schwarz und Weiß, Graustufen der Kantenglättung deshalb entfernen.
   const bild = c.getImageData(0, 0, BREITE, HOEHE);

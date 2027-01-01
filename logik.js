@@ -70,14 +70,25 @@ export function leseEuro(text) {
   return cent > 0 ? cent : null;
 }
 
-/** Grund, warum gerade nicht gedruckt werden kann, oder null. */
-export function hindernis({ waageVerbunden, stand, sorte, druckerVerbunden, deckelZu, papierDrin, druckt }) {
+/** Liest ein eingetipptes Gewicht wie "14", "14,5" oder "14.250" in Kilo als Gramm. Ungültiges, 0 oder über 500 kg ergibt null. */
+export function leseKilo(text) {
+  const t = text.trim().replace(/\s*kg$/i, "");
+  if (!/^\d{1,3}([.,]\d{1,3})?$/.test(t)) return null;
+  const gramm = Math.round(Number(t.replace(",", ".")) * 1000);
+  return gramm > 0 && gramm <= 500000 ? gramm : null;
+}
+
+/** Grund, warum gerade nicht gedruckt werden kann, oder null. quelle: "waage", "hand", "anzahl" oder null ohne Auswahl. */
+export function hindernis({ quelle, waageVerbunden, stand, handGramm, druckerVerbunden, deckelZu, papierDrin, druckt }) {
   if (druckt) return "Etikett wird gedruckt …";
-  if (!waageVerbunden) return "Zuerst die Waage verbinden";
-  if (!stand) return "Kein aktuelles Gewicht von der Waage";
-  if (!sorte) return "Zuerst eine Sorte wählen";
-  if (stand.gramm < MIN_GRAMM) return "Fleisch auf die Waage legen";
-  if (!stand.ruhig) return "Gewicht ist noch unruhig";
+  if (!quelle) return "Bitte auswählen, was aufs Etikett soll";
+  if (quelle === "waage") {
+    if (!waageVerbunden) return "Zuerst die Waage verbinden";
+    if (!stand) return "Kein aktuelles Gewicht von der Waage";
+    if (stand.gramm < MIN_GRAMM) return "Fleisch auf die Waage legen";
+    if (!stand.ruhig) return "Gewicht ist noch unruhig";
+  }
+  if (quelle === "hand" && !handGramm) return "Gewicht in Kilo eintippen";
   if (!druckerVerbunden) return "Zuerst den Drucker verbinden";
   if (deckelZu === false) return "Der Deckel am Drucker ist offen";
   if (papierDrin === false) return "Im Drucker fehlt das Papier";

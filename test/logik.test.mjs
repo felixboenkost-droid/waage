@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lesePaket, Messung, preisCent, euro, kilo, leseEuro, hindernis } from "../logik.js";
+import { lesePaket, Messung, preisCent, euro, kilo, leseEuro, leseKilo, hindernis } from "../logik.js";
 
 const hex = (s) => Uint8Array.from(s.split(" "), (x) => parseInt(x, 16));
 
@@ -52,9 +52,17 @@ test("Preiseingabe", () => {
   for (const [t, c] of [["25", 2500], ["25,5", 2550], ["25,00 €", 2500], ["1.234,50", 123450], [" 9,99 ", 999]]) assert.equal(leseEuro(t), c, t);
   for (const t of ["", "0", "-5", "25.50", "abc", "25,999", "1e3"]) assert.equal(leseEuro(t), null, t);
 });
+test("Gewicht von Hand", () => {
+  for (const [t, g] of [["14", 14000], ["14,5", 14500], ["14.250 kg", 14250], [" 0,8 ", 800]]) assert.equal(leseKilo(t), g, t);
+  for (const t of ["", "0", "-3", "1400", "501", "14,5,1", "abc", "14,2505"]) assert.equal(leseKilo(t), null, t);
+});
 test("Druck nur, wenn alles bereit ist", () => {
-  const ok = { waageVerbunden: true, stand: { gramm: 1240, ruhig: true }, sorte: {}, druckerVerbunden: true, deckelZu: true, papierDrin: true, druckt: false };
+  const ok = { quelle: "waage", waageVerbunden: true, stand: { gramm: 1240, ruhig: true }, handGramm: null, druckerVerbunden: true, deckelZu: true, papierDrin: true, druckt: false };
   assert.equal(hindernis(ok), null);
-  for (const x of [{ druckt: true }, { waageVerbunden: false }, { stand: null }, { sorte: null }, { stand: { gramm: 4, ruhig: true } }, { stand: { gramm: -4, ruhig: true } },
+  for (const x of [{ druckt: true }, { quelle: null }, { waageVerbunden: false }, { stand: null }, { stand: { gramm: 4, ruhig: true } }, { stand: { gramm: -4, ruhig: true } },
     { stand: { gramm: 1240, ruhig: false } }, { druckerVerbunden: false }, { deckelZu: false }, { papierDrin: false }]) assert.ok(hindernis({ ...ok, ...x }), JSON.stringify(x));
+  const ohneWaage = { ...ok, waageVerbunden: false, stand: null };
+  assert.equal(hindernis({ ...ohneWaage, quelle: "anzahl" }), null, "Stückware braucht keine Waage");
+  assert.ok(hindernis({ ...ohneWaage, quelle: "hand" }), "ohne eingetipptes Gewicht kein Druck");
+  assert.equal(hindernis({ ...ohneWaage, quelle: "hand", handGramm: 14500 }), null);
 });

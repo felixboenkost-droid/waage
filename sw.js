@@ -1,6 +1,6 @@
 // Hält die App auf dem Gerät vor. Ist der Server erreichbar, kommt immer die aktuelle Fassung.
 const SPEICHER = "waage-app";
-const DATEIEN = ["./", "style.css", "app.js", "logik.js", "etikett.js", "waage.js", "drucker.js", "demo.js",
+const DATEIEN = ["./", "style.css", "app.js", "logik.js", "etikett.js", "waage.js", "drucker.js", "demo.js", "preisliste.js", "verbindung.js",
   "vendor/niimbluelib-0.50.1.min.js", "app.webmanifest", "icon-192.png", "icon-512.png"]; // relativ zu sw.js
 
 self.addEventListener("install", (e) => {
