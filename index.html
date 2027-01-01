@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waage &amp; Etiketten</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f5c3d">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Waage &amp; Etiketten</h1>
+  <p id="demo-hinweis" hidden>Demo: Es wird nichts gewogen und nichts gedruckt.</p>
+</header>
+
+<main>
+  <section class="geraete" aria-label="Geräte">
+    <div class="geraet">
+      <div><strong>Waage</strong><span id="waage-status" role="status">nicht verbunden</span></div>
+      <button id="waage-verbinden" type="button">Waage verbinden</button>
+    </div>
+    <div class="geraet">
+      <div><strong>Drucker</strong><span id="drucker-status" role="status">nicht verbunden</span></div>
+      <div class="knoepfe">
+        <button id="drucker-usb" type="button">Per USB</button>
+        <button id="drucker-bt" type="button">Per Bluetooth</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wiegen" aria-label="Wiegen">
+    <output id="gewicht" class="gewicht">–</output>
+    <p id="gewicht-info" class="info">Keine Messwerte</p>
+    <div id="sorten" class="sorten" role="group" aria-label="Sorte"></div>
+    <p class="preis"><span>Preis</span> <output id="preis">–</output></p>
+    <button id="drucken" type="button" class="drucken" disabled>Etikett drucken</button>
+    <p id="meldung" class="meldung" role="status"></p>
+  </section>
+
+  <section class="vorschau" aria-label="Etikettenvorschau">
+    <canvas id="vorschau" width="400" height="640"></canvas>
+    <p class="info">Vorschau, 50 × 80 mm</p>
+  </section>
+
+  <details class="bearbeiten">
+    <summary>Sorten und Preise ändern</summary>
+    <ul id="sorten-liste"></ul>
+    <form id="sorte-neu" novalidate>
+      <label>Sorte <input name="name" maxlength="24" autocomplete="off"></label>
+      <label>€ je kg <input name="preis" inputmode="decimal" autocomplete="off"></label>
+      <button type="submit">Hinzufügen</button>
+    </form>
+    <p id="sorten-fehler" class="fehler" role="alert"></p>
+  </details>
+</main>
+
+<script src="vendor/niimbluelib-0.50.1.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
